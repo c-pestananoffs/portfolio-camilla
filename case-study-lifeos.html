@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study: LifeOS · Sistema operacional pessoal | Camilla Pestana</title>
+<meta name="description" content="Case study do LifeOS: um PWA mobile-first que reúne trabalho, agenda, saúde, família, eventos e finanças em um só lugar.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111110'/%3E%3Ctext x='32' y='40' font-family='Georgia, serif' font-size='26' font-weight='300' fill='%23E8547A' text-anchor='middle'%3ECP%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --white: #FAFAF8;
+    --black: #111110;
+    --pink: #E8547A;
+    --pink-light: #FDF0F3;
+    --pink-mid: #F4C5D0;
+    --gray: #6B6B6B;
+    --gray-light: #F0EFED;
+    --gray-border: #E4E3E0;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--white); color: var(--black); font-family: var(--sans); overflow-x: hidden; }
+  a { color: inherit; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 22px 6vw;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-border);
+  }
+  .nav-logo { font-family: var(--serif); font-size: 19px; font-weight: 400; color: var(--black); text-decoration: none; }
+  .nav-logo span { color: var(--pink); font-style: italic; }
+  .nav-back {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gray); text-decoration: none; display: flex; align-items: center; gap: 8px;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: var(--pink); }
+
+  .case-hero { padding: 140px 6vw 64px; max-width: 1100px; margin: 0 auto; border-bottom: 1px solid var(--gray-border); }
+
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); margin-bottom: 28px;
+  }
+  .hero-eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--pink); }
+
+  .hero-title {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(40px, 6vw, 76px); line-height: 1.05; letter-spacing: -0.01em;
+    max-width: 880px;
+  }
+  .hero-title em { font-style: italic; color: var(--pink); }
+
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 48px; }
+  .meta-item { display: flex; flex-direction: column; gap: 6px; }
+  .meta-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gray); }
+  .meta-value { font-size: 15px; color: var(--black); font-weight: 500; }
+  .meta-value a { color: var(--pink); text-decoration: none; border-bottom: 1px solid var(--pink-mid); }
+  .meta-value a:hover { border-color: var(--pink); }
+
+  .confidential-note {
+    margin-top: 28px; max-width: 640px;
+    font-size: 13px; font-style: italic; color: var(--gray); line-height: 1.6;
+    border-left: 2px solid var(--pink-mid); padding-left: 16px;
+  }
+
+  .toc-wrap { padding: 56px 6vw; max-width: 1100px; margin: 0 auto; border-bottom: 1px solid var(--gray-border); }
+  .toc-label { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gray); margin-bottom: 24px; }
+  .toc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--gray-border); }
+  @media (max-width: 900px) { .toc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .toc-grid { grid-template-columns: 1fr; } }
+
+  .toc-item {
+    padding: 16px 18px; text-decoration: none; color: var(--black);
+    border-right: 1px solid var(--gray-border); border-bottom: 1px solid var(--gray-border);
+    display: flex; align-items: center; gap: 10px;
+    transition: background 0.2s; font-size: 13px;
+  }
+  .toc-item:hover { background: var(--pink-light); }
+  .toc-item .toc-num { font-family: var(--mono); font-size: 11px; color: var(--pink); }
+
+  .case-section { padding: 90px 6vw; max-width: 1100px; margin: 0 auto; border-bottom: 1px solid var(--gray-border); }
+
+  .section-eyebrow { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .section-num { font-family: var(--mono); font-size: 13px; color: var(--pink); letter-spacing: 0.05em; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray); }
+
+  .section-title {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -0.01em;
+    margin-bottom: 36px; max-width: 700px;
+  }
+  .section-title em { font-style: italic; color: var(--pink); }
+
+  .section-body { max-width: 700px; }
+  .section-body p { font-size: 16px; line-height: 1.85; color: #4A4A48; margin-bottom: 20px; }
+  .section-body p strong { color: var(--black); font-weight: 600; }
+
+  .pull-quote {
+    font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: clamp(22px, 3vw, 30px); line-height: 1.4; color: var(--black);
+    border-left: 3px solid var(--pink); padding-left: 28px; margin: 36px 0; max-width: 640px;
+  }
+
+  .insight-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--gray-border); margin-top: 32px; }
+  @media (max-width: 700px) { .insight-grid { grid-template-columns: 1fr; } }
+
+  .insight-card { background: var(--white); padding: 28px 30px; }
+  .insight-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .insight-card-text { font-size: 14px; line-height: 1.7; color: #4A4A48; }
+
+  .process-list { display: flex; flex-direction: column; margin-top: 32px; }
+  .process-item { display: grid; grid-template-columns: 110px 1fr; gap: 24px; padding: 24px 0; border-top: 1px solid var(--gray-border); }
+  .process-item:last-child { border-bottom: 1px solid var(--gray-border); }
+  .process-date { font-family: var(--mono); font-size: 12px; color: var(--pink); }
+  .process-text { font-size: 14px; line-height: 1.7; color: #4A4A48; }
+  .process-text strong { color: var(--black); }
+
+  .shot-frame { margin-top: 32px; }
+  .shot-frame img { width: 100%; display: block; border: 1px solid var(--gray-border); border-radius: 4px; }
+  .shot-gallery-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+  .shot-gallery-row .shot-frame { margin-top: 0; }
+  .shot-frame figcaption { margin-top: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); }
+
+  .case-cta { padding: 90px 6vw 110px; max-width: 1100px; margin: 0 auto; text-align: center; }
+  .case-cta .section-title { margin: 0 auto 24px; }
+  .cta-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+  .btn-cta-primary { background: var(--pink); color: white; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 16px 32px; text-decoration: none; transition: transform 0.15s; display: inline-block; }
+  .btn-cta-primary:hover { transform: translateY(-2px); }
+  .btn-cta-ghost { border: 1px solid var(--gray-border); color: var(--black); font-size: 13px; font-weight: 600; letter-spacing: 0.05em; padding: 16px 32px; text-decoration: none; transition: border-color 0.2s; display: inline-block; }
+  .btn-cta-ghost:hover { border-color: var(--pink); color: var(--pink); }
+
+  footer {
+    padding: 28px 6vw; border-top: 1px solid var(--gray-border);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  footer p { font-size: 12px; color: var(--gray); }
+
+  .lang-toggle { display: flex; gap: 0; align-items: center; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; }
+  .lang-btn { background: none; border: none; padding: 5px 8px; cursor: pointer; color: var(--gray); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; transition: color 0.2s; }
+  .lang-btn.active { color: var(--pink); }
+  .lang-divider { color: var(--gray-border); font-size: 10px; }
+
+  @media (max-width: 600px) {
+    .ds-showcase { padding: 28px; }
+    .case-hero, .toc-wrap, .case-section, .case-cta { padding-left: 24px; padding-right: 24px; }
+    .hero-meta { gap: 24px; }
+    .shot-gallery-row { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  /* Telas: hero desktop + mockups de celular */
+  .shot-gallery-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 20px; margin-top: 48px; padding: 32px 28px 28px; background: #F7F7F3; border: 1px solid var(--gray-border); }
+  .shot-gallery-3 .shot-frame { margin-top: 0; }
+  .shot-gallery-3 .shot-frame img { border: none; border-radius: 0; }
+  .shot-gallery-3 figcaption { padding: 0 8px 12px; }
+  .shot-intro { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-top: 56px; }
+  @media (max-width: 900px) { .shot-gallery-3 { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Resultados */
+  .results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--gray-border); margin-top: 32px; }
+  @media (max-width: 800px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+  .result-stat { background: var(--white); padding: 32px 24px; }
+  .result-num { font-family: var(--serif); font-size: 44px; font-weight: 300; color: var(--pink); line-height: 1; }
+  .result-label { font-size: 12px; color: var(--gray); margin-top: 8px; line-height: 1.5; }
+
+  /* Design system do LifeOS (claro, oliva e grafite) */
+  .ds-showcase { background: #F7F7F3; border: 1px solid #E9EAE5; padding: 48px; margin-top: 40px; border-radius: 2px; }
+  .ds-title { font-family: var(--mono); font-size: 13px; color: #65734F; margin-bottom: 32px; letter-spacing: 0.12em; }
+  .ds-row { margin-bottom: 36px; }
+  .ds-row:last-child { margin-bottom: 0; }
+  .ds-row-label { font-family: var(--mono); font-size: 11px; color: #585C55; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+  .ds-swatches { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ds-swatch { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .ds-swatch-color { width: 64px; height: 64px; border-radius: 10px; border: 1px solid #E9EAE5; }
+  .ds-swatch-name { font-family: var(--mono); font-size: 10px; color: #585C55; }
+  .ds-type-sample { display: flex; flex-direction: column; gap: 22px; }
+  .ds-type-row { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+  .ds-type-row-tag { font-family: var(--mono); font-size: 10px; color: #6B6F68; width: 56px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+  .ds-inter { font-family: 'Inter', sans-serif; color: #30342F; }
+  .ds-type-h1 { font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; }
+  .ds-type-h2 { font-weight: 600; font-size: 18px; line-height: 1.2; }
+  .ds-type-body { font-size: 15px; color: #585C55; }
+  .ds-type-caption { font-weight: 600; font-size: 11px; color: #585C55; letter-spacing: 0.06em; text-transform: uppercase; }
+  .ds-type-meta { font-family: var(--mono); font-size: 10px; color: #6B6F68; margin-top: 4px; }
+  .ds-components { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .ds-btn-primary { background: #65734F; color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 10px 18px; border: none; border-radius: 10px; }
+  .ds-btn-ghost { background: #FFFFFF; color: #30342F; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 10px 18px; border: 1px solid #E9EAE5; border-radius: 10px; }
+  .ds-fab { width: 44px; height: 44px; border-radius: 50%; background: #65734F; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 300; font-family: 'Inter', sans-serif; }
+  .ds-badge { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 999px; }
+  .ds-badge-soft { background: #E9ECE4; color: #56623F; }
+  .ds-badge-warn { background: #F6EEDC; color: #8A6118; }
+  .ds-badge-error { background: #F6E5E2; color: #A84A3F; }
+  .ds-badge-ok { background: #E7F0E8; color: #446B4C; }
+
+  @media (max-width: 600px) {
+    .ds-showcase { padding: 28px; }
+    .shot-gallery-3 { grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 16px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Camilla <span>Pestana</span></a>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-pt" onclick="setLang('pt')">PT</button>
+      <span class="lang-divider">|</span>
+      <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      <span class="lang-divider">|</span>
+      <button class="lang-btn" id="btn-es" onclick="setLang('es')">ES</button>
+    </div>
+    <a href="index.html" class="nav-back" data-pt="← Voltar ao portfólio" data-en="← Back to portfolio" data-es="← Volver al portafolio">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="case-hero">
+  <div class="hero-eyebrow" data-pt="Case Study · Product Design &amp; Front-end" data-en="Case Study · Product Design &amp; Front-end" data-es="Case Study · Product Design &amp; Front-end">Case Study · Product Design &amp; Front-end</div>
+  <h1 class="hero-title" data-pt="LifeOS: &lt;em&gt;a vida inteira organizada em um só lugar&lt;/em&gt;" data-en="LifeOS: &lt;em&gt;a whole life organized in one place&lt;/em&gt;" data-es="LifeOS: &lt;em&gt;toda una vida organizada en un solo lugar&lt;/em&gt;">LifeOS: <em>a vida inteira organizada em um só lugar</em></h1>
+
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label" data-pt="Produto" data-en="Product" data-es="Producto">Produto</span>
+      <span class="meta-value" data-pt="LifeOS · PWA pessoal" data-en="LifeOS · personal PWA" data-es="LifeOS · PWA personal">LifeOS · PWA pessoal</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label" data-pt="Papel" data-en="Role" data-es="Rol">Papel</span>
+      <span class="meta-value">Product Designer &amp; Design Engineer</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label" data-pt="Ferramentas" data-en="Tools" data-es="Herramientas">Ferramentas</span>
+      <span class="meta-value">React · TypeScript · Supabase · Claude Code</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label" data-pt="Protótipo" data-en="Prototype" data-es="Prototipo">Protótipo</span>
+      <span class="meta-value"><a href="https://lifeos-zeta-puce.vercel.app/prototipo" target="_blank" rel="noopener" data-pt="Navegar no protótipo ↗" data-en="Open prototype ↗" data-es="Explorar el prototipo ↗">Navegar no protótipo ↗</a></span>
+    </div>
+  </div>
+
+  <p class="confidential-note" data-pt="Projeto pessoal, desenhado e desenvolvido de ponta a ponta. Todas as telas e o protótipo usam o modo demonstração, com dados fictícios." data-en="Personal project, designed and built end to end. All screens and the prototype use demo mode, with fictional data." data-es="Proyecto personal, diseñado y desarrollado de punta a punta. Todas las pantallas y el prototipo usan el modo demostración, con datos ficticios.">Projeto pessoal, desenhado e desenvolvido de ponta a ponta. Todas as telas e o protótipo usam o modo demonstração, com dados fictícios.</p>
+</section>
+
+<!-- TOC -->
+<div class="toc-wrap">
+  <div class="toc-label" data-pt="Neste case" data-en="In this case" data-es="En este case">Neste case</div>
+  <div class="toc-grid">
+    <a href="#contexto" class="toc-item"><span class="toc-num">01</span> <span data-pt="Contexto" data-en="Context" data-es="Contexto">Contexto</span></a>
+    <a href="#problema" class="toc-item"><span class="toc-num">02</span> <span data-pt="O problema" data-en="The problem" data-es="El problema">O problema</span></a>
+    <a href="#processo" class="toc-item"><span class="toc-num">03</span> <span data-pt="Processo" data-en="Process" data-es="Proceso">Processo</span></a>
+    <a href="#decisoes" class="toc-item"><span class="toc-num">04</span> <span data-pt="Decisões de design" data-en="Design decisions" data-es="Decisiones de diseño">Decisões de design</span></a>
+    <a href="#telas" class="toc-item"><span class="toc-num">05</span> <span data-pt="As telas" data-en="The screens" data-es="Las pantallas">As telas</span></a>
+    <a href="#sistema" class="toc-item"><span class="toc-num">06</span> <span data-pt="Identidade visual" data-en="Visual identity" data-es="Identidad visual">Identidade visual</span></a>
+    <a href="#implementacao" class="toc-item"><span class="toc-num">07</span> <span data-pt="Implementação" data-en="Implementation" data-es="Implementación">Implementação</span></a>
+    <a href="#resultados" class="toc-item"><span class="toc-num">08</span> <span data-pt="Resultados" data-en="Results" data-es="Resultados">Resultados</span></a>
+    <a href="#aprendizados" class="toc-item"><span class="toc-num">09</span> <span data-pt="Aprendizados" data-en="Learnings" data-es="Aprendizajes">Aprendizados</span></a>
+  </div>
+</div>
+
+<!-- 01 CONTEXTO -->
+<section class="case-section" id="contexto">
+  <div class="section-eyebrow"><span class="section-num">01</span><span class="section-label" data-pt="Contexto" data-en="Context" data-es="Contexto">Contexto</span></div>
+  <h2 class="section-title" data-pt="Trabalho, família e saúde &lt;em&gt;espalhados em dez lugares&lt;/em&gt;" data-en="Work, family and health &lt;em&gt;scattered across ten places&lt;/em&gt;" data-es="Trabajo, familia y salud &lt;em&gt;repartidos en diez lugares&lt;/em&gt;">Trabalho, família e saúde <em>espalhados em dez lugares</em></h2>
+  <div class="section-body">
+    <p data-pt="O LifeOS nasceu de uma necessidade própria. A rotina de quem trabalha com projetos e cuida de uma família fica dividida entre app de tarefas, agenda, bloco de notas, planilha de contas, grupo de WhatsApp e a memória. Cada ferramenta resolve um pedaço, mas &lt;strong&gt;nenhuma mostra o dia inteiro&lt;/strong&gt;." data-en="LifeOS was born from a personal need. The routine of someone who works on projects and takes care of a family is split between a task app, a calendar, a notes app, a bills spreadsheet, a WhatsApp group and memory. Each tool solves one piece, but &lt;strong&gt;none of them shows the whole day&lt;/strong&gt;." data-es="LifeOS nació de una necesidad propia. La rutina de quien trabaja con proyectos y cuida de una familia queda dividida entre app de tareas, agenda, bloc de notas, planilla de cuentas, grupo de WhatsApp y la memoria. Cada herramienta resuelve una parte, pero &lt;strong&gt;ninguna muestra el día entero&lt;/strong&gt;.">O LifeOS nasceu de uma necessidade própria. A rotina de quem trabalha com projetos e cuida de uma família fica dividida entre app de tarefas, agenda, bloco de notas, planilha de contas, grupo de WhatsApp e a memória. Cada ferramenta resolve um pedaço, mas <strong>nenhuma mostra o dia inteiro</strong>.</p>
+    <p data-pt="A proposta foi desenhar um &lt;strong&gt;sistema operacional pessoal&lt;/strong&gt;: um único app, instalável no celular, que reúne trabalho, projetos, agenda, saúde, pessoas, eventos, finanças e ideias, com a calma visual de um caderno e a confiabilidade de um sistema." data-en="The goal was to design a &lt;strong&gt;personal operating system&lt;/strong&gt;: a single app, installable on the phone, that brings together work, projects, calendar, health, people, events, finances and ideas, with the visual calm of a notebook and the reliability of a system." data-es="La propuesta fue diseñar un &lt;strong&gt;sistema operativo personal&lt;/strong&gt;: una única app, instalable en el celular, que reúne trabajo, proyectos, agenda, salud, personas, eventos, finanzas e ideas, con la calma visual de un cuaderno y la confiabilidad de un sistema.">A proposta foi desenhar um <strong>sistema operacional pessoal</strong>: um único app, instalável no celular, que reúne trabalho, projetos, agenda, saúde, pessoas, eventos, finanças e ideias, com a calma visual de um caderno e a confiabilidade de um sistema.</p>
+  </div>
+</section>
+
+<!-- 02 PROBLEMA -->
+<section class="case-section" id="problema">
+  <div class="section-eyebrow"><span class="section-num">02</span><span class="section-label" data-pt="O problema" data-en="The problem" data-es="El problema">O problema</span></div>
+  <h2 class="section-title" data-pt="Apps de produtividade pensam em uma pessoa. &lt;em&gt;A vida real tem uma família.&lt;/em&gt;" data-en="Productivity apps think of one person. &lt;em&gt;Real life has a family.&lt;/em&gt;" data-es="Las apps de productividad piensan en una persona. &lt;em&gt;La vida real tiene una familia.&lt;/em&gt;">Apps de produtividade pensam em uma pessoa. <em>A vida real tem uma família.</em></h2>
+  <div class="section-body">
+    <p data-pt="Mapeei a rotina e encontrei quatro dores que nenhuma ferramenta isolada resolvia. O ponto em comum: a informação existe, mas está no lugar errado na hora em que é necessária." data-en="I mapped the routine and found four pains that no single tool solved. The common thread: the information exists, but it is in the wrong place at the moment it is needed." data-es="Mapeé la rutina y encontré cuatro dolores que ninguna herramienta aislada resolvía. El punto en común: la información existe, pero está en el lugar equivocado en el momento en que se necesita.">Mapeei a rotina e encontrei quatro dores que nenhuma ferramenta isolada resolvia. O ponto em comum: a informação existe, mas está no lugar errado na hora em que é necessária.</p>
+  </div>
+
+  <blockquote class="pull-quote" data-pt="Não faltava app. Faltava um lugar onde o prazo do cliente, a consulta da família e a conta do mês aparecessem juntos." data-en="There was no shortage of apps. What was missing was one place where the client deadline, the family appointment and the monthly bill showed up together." data-es="No faltaban apps. Faltaba un lugar donde el plazo del cliente, la consulta de la familia y la cuenta del mes aparecieran juntos.">Não faltava app. Faltava um lugar onde o prazo do cliente, a consulta da família e a conta do mês aparecessem juntos.</blockquote>
+
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Dor 01 — Dia fragmentado" data-en="Pain 01 — A fragmented day" data-es="Dolor 01 — Día fragmentado">Dor 01 — Dia fragmentado</div>
+      <div class="insight-card-text" data-pt="Tarefas num app, compromissos em outro, contas numa planilha. Para saber &quot;o que importa hoje&quot; é preciso abrir tudo e montar o quadro de cabeça." data-en="Tasks in one app, appointments in another, bills in a spreadsheet. To know &quot;what matters today&quot; you have to open everything and assemble the picture in your head." data-es="Tareas en una app, compromisos en otra, cuentas en una planilla. Para saber &quot;qué importa hoy&quot; hay que abrir todo y armar el cuadro de memoria.">Tarefas num app, compromissos em outro, contas numa planilha. Para saber "o que importa hoje" é preciso abrir tudo e montar o quadro de cabeça.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Dor 02 — Saúde sem histórico" data-en="Pain 02 — Health without history" data-es="Dolor 02 — Salud sin historial">Dor 02 — Saúde sem histórico</div>
+      <div class="insight-card-text" data-pt="Consultas, exames e vacinas de cada pessoa da família ficam em papéis e conversas. Quando o médico pergunta &quot;quando foi a última?&quot;, ninguém sabe." data-en="Appointments, exams and vaccines for each family member live on paper and in chats. When the doctor asks &quot;when was the last one?&quot;, nobody knows." data-es="Consultas, exámenes y vacunas de cada persona de la familia quedan en papeles y conversaciones. Cuando el médico pregunta &quot;¿cuándo fue la última?&quot;, nadie sabe.">Consultas, exames e vacinas de cada pessoa da família ficam em papéis e conversas. Quando o médico pergunta "quando foi a última?", ninguém sabe.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Dor 03 — Lembretes que não chegam" data-en="Pain 03 — Reminders that never arrive" data-es="Dolor 03 — Recordatorios que no llegan">Dor 03 — Lembretes que não chegam</div>
+      <div class="insight-card-text" data-pt="Conta vencida, retorno do dentista, aniversário: o aviso só funciona se o app estiver aberto, ou chega duplicado. Lembrete pouco confiável vira ruído." data-en="An overdue bill, a dentist follow-up, a birthday: the alert only works if the app is open, or it arrives twice. An unreliable reminder becomes noise." data-es="Cuenta vencida, control del dentista, cumpleaños: el aviso solo funciona si la app está abierta, o llega duplicado. Un recordatorio poco confiable se vuelve ruido.">Conta vencida, retorno do dentista, aniversário: o aviso só funciona se o app estiver aberto, ou chega duplicado. Lembrete pouco confiável vira ruído.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Dor 04 — Dados sensíveis expostos" data-en="Pain 04 — Exposed sensitive data" data-es="Dolor 04 — Datos sensibles expuestos">Dor 04 — Dados sensíveis expostos</div>
+      <div class="insight-card-text" data-pt="Documentos médicos e comprovantes acabam em pastas abertas ou no rolo da câmera. Organizar a vida não pode significar deixá-la exposta." data-en="Medical documents and receipts end up in open folders or the camera roll. Organizing your life cannot mean leaving it exposed." data-es="Documentos médicos y comprobantes terminan en carpetas abiertas o en la galería del celular. Organizar la vida no puede significar dejarla expuesta.">Documentos médicos e comprovantes acabam em pastas abertas ou no rolo da câmera. Organizar a vida não pode significar deixá-la exposta.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 PROCESSO -->
+<section class="case-section" id="processo">
+  <div class="section-eyebrow"><span class="section-num">03</span><span class="section-label" data-pt="Processo" data-en="Process" data-es="Proceso">Processo</span></div>
+  <h2 class="section-title" data-pt="Da especificação de produto &lt;em&gt;a 5 sprints validados&lt;/em&gt;" data-en="From product spec &lt;em&gt;to 5 validated sprints&lt;/em&gt;" data-es="De la especificación de producto &lt;em&gt;a 5 sprints validados&lt;/em&gt;">Da especificação de produto <em>a 5 sprints validados</em></h2>
+  <div class="section-body">
+    <p data-pt="Antes de qualquer tela, escrevi uma &lt;strong&gt;especificação mestre&lt;/strong&gt;: visão, módulos, paleta, navegação, modelo de dados e regras de segurança. Ela virou o contrato do projeto. O desenvolvimento foi conduzido com &lt;strong&gt;Claude Code&lt;/strong&gt; como par de programação, um sprint por vez, com uma regra fixa: testar e validar cada entrega antes de avançar." data-en="Before any screen, I wrote a &lt;strong&gt;master specification&lt;/strong&gt;: vision, modules, palette, navigation, data model and security rules. It became the project's contract. Development was carried out with &lt;strong&gt;Claude Code&lt;/strong&gt; as a pair programmer, one sprint at a time, with a fixed rule: test and validate each delivery before moving on." data-es="Antes de cualquier pantalla, escribí una &lt;strong&gt;especificación maestra&lt;/strong&gt;: visión, módulos, paleta, navegación, modelo de datos y reglas de seguridad. Se convirtió en el contrato del proyecto. El desarrollo se condujo con &lt;strong&gt;Claude Code&lt;/strong&gt; como par de programación, un sprint a la vez, con una regla fija: probar y validar cada entrega antes de avanzar.">Antes de qualquer tela, escrevi uma <strong>especificação mestre</strong>: visão, módulos, paleta, navegação, modelo de dados e regras de segurança. Ela virou o contrato do projeto. O desenvolvimento foi conduzido com <strong>Claude Code</strong> como par de programação, um sprint por vez, com uma regra fixa: testar e validar cada entrega antes de avançar.</p>
+  </div>
+
+  <div class="process-list">
+    <div class="process-item">
+      <span class="process-date">Sprint 01</span>
+      <span class="process-text" data-pt="&lt;strong&gt;Fundação:&lt;/strong&gt; design tokens, navegação (sidebar no desktop, barra inferior no celular), Overview do dia, Captura rápida global, modo demonstração e banco com RLS em todas as tabelas." data-en="&lt;strong&gt;Foundation:&lt;/strong&gt; design tokens, navigation (sidebar on desktop, bottom bar on mobile), daily Overview, global Quick Capture, demo mode and a database with RLS on every table." data-es="&lt;strong&gt;Fundación:&lt;/strong&gt; design tokens, navegación (sidebar en desktop, barra inferior en el celular), Overview del día, Captura rápida global, modo demostración y base de datos con RLS en todas las tablas."><strong>Fundação:</strong> design tokens, navegação (sidebar no desktop, barra inferior no celular), Overview do dia, Captura rápida global, modo demonstração e banco com RLS em todas as tabelas.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date">Sprint 02</span>
+      <span class="process-text" data-pt="&lt;strong&gt;Produtividade:&lt;/strong&gt; tarefas com subtarefas e recorrência, projetos com marcos, agenda e gestão de tempo." data-en="&lt;strong&gt;Productivity:&lt;/strong&gt; tasks with subtasks and recurrence, projects with milestones, calendar and time management." data-es="&lt;strong&gt;Productividad:&lt;/strong&gt; tareas con subtareas y recurrencia, proyectos con hitos, agenda y gestión del tiempo."><strong>Produtividade:</strong> tarefas com subtarefas e recorrência, projetos com marcos, agenda e gestão de tempo.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date">Sprint 03</span>
+      <span class="process-text" data-pt="&lt;strong&gt;Vida pessoal:&lt;/strong&gt; saúde da família (consultas, exames, vacinas, treinos), pessoas, eventos com convidados e orçamento, finanças com contas a pagar e anexos privados." data-en="&lt;strong&gt;Personal life:&lt;/strong&gt; family health (appointments, exams, vaccines, workouts), people, events with guests and budget, finances with bills and private attachments." data-es="&lt;strong&gt;Vida personal:&lt;/strong&gt; salud de la familia (consultas, exámenes, vacunas, entrenamientos), personas, eventos con invitados y presupuesto, finanzas con cuentas a pagar y adjuntos privados."><strong>Vida pessoal:</strong> saúde da família (consultas, exames, vacinas, treinos), pessoas, eventos com convidados e orçamento, finanças com contas a pagar e anexos privados.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date">Sprint 04</span>
+      <span class="process-text" data-pt="&lt;strong&gt;Automação:&lt;/strong&gt; lembretes enviados pelo servidor (push e e-mail), que chegam com o app fechado e nunca em dobro, e integração de calendário por .ics." data-en="&lt;strong&gt;Automation:&lt;/strong&gt; reminders sent by the server (push and email), which arrive with the app closed and never twice, plus calendar integration via .ics." data-es="&lt;strong&gt;Automatización:&lt;/strong&gt; recordatorios enviados por el servidor (push y e-mail), que llegan con la app cerrada y nunca duplicados, e integración de calendario por .ics."><strong>Automação:</strong> lembretes enviados pelo servidor (push e e-mail), que chegam com o app fechado e nunca em dobro, e integração de calendário por .ics.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date">Sprint 05</span>
+      <span class="process-text" data-pt="&lt;strong&gt;Qualidade e deploy:&lt;/strong&gt; desempenho, tratamento de erros, auditoria de acessibilidade, cabeçalhos de segurança, CI e publicação na Vercel." data-en="&lt;strong&gt;Quality and deploy:&lt;/strong&gt; performance, error handling, accessibility audit, security headers, CI and publishing on Vercel." data-es="&lt;strong&gt;Calidad y deploy:&lt;/strong&gt; rendimiento, manejo de errores, auditoría de accesibilidad, cabeceras de seguridad, CI y publicación en Vercel."><strong>Qualidade e deploy:</strong> desempenho, tratamento de erros, auditoria de acessibilidade, cabeçalhos de segurança, CI e publicação na Vercel.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 04 DECISÕES -->
+<section class="case-section" id="decisoes">
+  <div class="section-eyebrow"><span class="section-num">04</span><span class="section-label" data-pt="Decisões de design" data-en="Design decisions" data-es="Decisiones de diseño">Decisões de design</span></div>
+  <h2 class="section-title" data-pt="As escolhas que &lt;em&gt;definem o produto&lt;/em&gt;" data-en="The choices that &lt;em&gt;define the product&lt;/em&gt;" data-es="Las decisiones que &lt;em&gt;definen el producto&lt;/em&gt;">As escolhas que <em>definem o produto</em></h2>
+  <div class="section-body">
+    <p data-pt="Quatro decisões foram centrais, cada uma respondendo a uma das dores:" data-en="Four decisions were central, each one answering one of the pains:" data-es="Cuatro decisiones fueron centrales, cada una respondiendo a uno de los dolores:">Quatro decisões foram centrais, cada uma respondendo a uma das dores:</p>
+  </div>
+
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Decisão 01" data-en="Decision 01" data-es="Decisión 01">Decisão 01</div>
+      <div class="insight-card-text" data-pt="&lt;strong&gt;Uma Overview que responde &quot;o que importa hoje&quot;.&lt;/strong&gt; A tela inicial junta prioridade do dia, semana, tarefas, próximos compromissos e contas a vencer. É o único lugar que precisa ser aberto de manhã." data-en="&lt;strong&gt;An Overview that answers &quot;what matters today&quot;.&lt;/strong&gt; The home screen brings together the day's priority, the week, tasks, upcoming appointments and bills due. It is the only place you need to open in the morning." data-es="&lt;strong&gt;Una Overview que responde &quot;qué importa hoy&quot;.&lt;/strong&gt; La pantalla inicial reúne la prioridad del día, la semana, tareas, próximos compromisos y cuentas por vencer. Es el único lugar que hace falta abrir por la mañana."><strong>Uma Overview que responde "o que importa hoje".</strong> A tela inicial junta prioridade do dia, semana, tarefas, próximos compromissos e contas a vencer. É o único lugar que precisa ser aberto de manhã.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Decisão 02" data-en="Decision 02" data-es="Decisión 02">Decisão 02</div>
+      <div class="insight-card-text" data-pt="&lt;strong&gt;Pessoa não é usuário.&lt;/strong&gt; Existe uma conta só, e cada membro da família é um perfil. Consultas, tarefas e eventos podem ser de qualquer pessoa, e tudo pode ser filtrado por ela, sem obrigar ninguém a criar login." data-en="&lt;strong&gt;A person is not a user.&lt;/strong&gt; There is a single account, and each family member is a profile. Appointments, tasks and events can belong to anyone, and everything can be filtered by person, without forcing anyone to create a login." data-es="&lt;strong&gt;Persona no es usuario.&lt;/strong&gt; Hay una sola cuenta, y cada miembro de la familia es un perfil. Consultas, tareas y eventos pueden ser de cualquier persona, y todo se puede filtrar por ella, sin obligar a nadie a crear un login."><strong>Pessoa não é usuário.</strong> Existe uma conta só, e cada membro da família é um perfil. Consultas, tarefas e eventos podem ser de qualquer pessoa, e tudo pode ser filtrado por ela, sem obrigar ninguém a criar login.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Decisão 03" data-en="Decision 03" data-es="Decisión 03">Decisão 03</div>
+      <div class="insight-card-text" data-pt="&lt;strong&gt;Captura rápida em qualquer tela.&lt;/strong&gt; Um botão + (ou a tecla N) registra tarefa, evento, projeto, consulta ou nota em segundos, e o item vai sozinho para o módulo certo. Anotar não pode custar mais do que lembrar." data-en="&lt;strong&gt;Quick capture on every screen.&lt;/strong&gt; A + button (or the N key) records a task, event, project, appointment or note in seconds, and the item goes to the right module on its own. Writing something down cannot cost more than remembering it." data-es="&lt;strong&gt;Captura rápida en cualquier pantalla.&lt;/strong&gt; Un botón + (o la tecla N) registra tarea, evento, proyecto, consulta o nota en segundos, y el ítem va solo al módulo correcto. Anotar no puede costar más que recordar."><strong>Captura rápida em qualquer tela.</strong> Um botão + (ou a tecla N) registra tarefa, evento, projeto, consulta ou nota em segundos, e o item vai sozinho para o módulo certo. Anotar não pode custar mais do que lembrar.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Decisão 04" data-en="Decision 04" data-es="Decisión 04">Decisão 04</div>
+      <div class="insight-card-text" data-pt="&lt;strong&gt;Privacidade por padrão e integrações honestas.&lt;/strong&gt; Documentos médicos ficam em armazenamento privado e só abrem por links que expiram em 2 minutos. Lembretes de saúde por e-mail não mostram detalhes. E a integração com o Google Agenda é descrita como é: uma assinatura .ics de mão única, sem fingir sincronização." data-en="&lt;strong&gt;Privacy by default and honest integrations.&lt;/strong&gt; Medical documents live in private storage and only open through links that expire in 2 minutes. Health reminders by email show no details. And the Google Calendar integration is described as it is: a one-way .ics subscription, with no pretend sync." data-es="&lt;strong&gt;Privacidad por defecto e integraciones honestas.&lt;/strong&gt; Los documentos médicos quedan en almacenamiento privado y solo se abren por links que expiran en 2 minutos. Los recordatorios de salud por e-mail no muestran detalles. Y la integración con Google Calendar se describe como es: una suscripción .ics de una sola vía, sin fingir sincronización."><strong>Privacidade por padrão e integrações honestas.</strong> Documentos médicos ficam em armazenamento privado e só abrem por links que expiram em 2 minutos. Lembretes de saúde por e-mail não mostram detalhes. E a integração com o Google Agenda é descrita como é: uma assinatura .ics de mão única, sem fingir sincronização.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 TELAS -->
+<section class="case-section" id="telas">
+  <div class="section-eyebrow"><span class="section-num">05</span><span class="section-label" data-pt="As telas" data-en="The screens" data-es="Las pantallas">As telas</span></div>
+  <h2 class="section-title" data-pt="Mobile-first, &lt;em&gt;sem perder o desktop&lt;/em&gt;" data-en="Mobile-first, &lt;em&gt;without losing the desktop&lt;/em&gt;" data-es="Mobile-first, &lt;em&gt;sin perder el desktop&lt;/em&gt;">Mobile-first, <em>sem perder o desktop</em></h2>
+  <div class="section-body">
+    <p data-pt="O app foi desenhado primeiro para a mão: barra inferior com as seções mais usadas, botão + sempre ao alcance do polegar e listas que cabem numa olhada. No computador, a mesma estrutura ganha sidebar e duas colunas." data-en="The app was designed for the hand first: a bottom bar with the most used sections, a + button always within thumb reach and lists that fit in one glance. On the computer, the same structure gains a sidebar and two columns." data-es="La app fue diseñada primero para la mano: barra inferior con las secciones más usadas, botón + siempre al alcance del pulgar y listas que caben en una mirada. En la computadora, la misma estructura gana sidebar y dos columnas.">O app foi desenhado primeiro para a mão: barra inferior com as seções mais usadas, botão + sempre ao alcance do polegar e listas que cabem numa olhada. No computador, a mesma estrutura ganha sidebar e duas colunas.</p>
+  </div>
+
+  <figure class="shot-frame">
+    <img src="images/telas_lifeos/desktop-overview.png" alt="Overview do LifeOS no desktop: prioridade do dia, semana, tarefas, compromissos e contas" loading="lazy">
+    <figcaption data-pt="00 — Overview no desktop · o dia inteiro em uma tela" data-en="00 — Overview on desktop · the whole day on one screen" data-es="00 — Overview en desktop · el día entero en una pantalla">00 — Overview no desktop · o dia inteiro em uma tela</figcaption>
+  </figure>
+
+  <div class="shot-gallery-3">
+    <figure class="shot-frame">
+      <img src="images/telas_lifeos/celular-overview.png" alt="Overview no celular" loading="lazy">
+      <figcaption data-pt="01 — Overview · prioridade e semana" data-en="01 — Overview · priority and week" data-es="01 — Overview · prioridad y semana">01 — Overview · prioridade e semana</figcaption>
+    </figure>
+    <figure class="shot-frame">
+      <img src="images/telas_lifeos/celular-tasks.png" alt="Lista de tarefas no celular" loading="lazy">
+      <figcaption data-pt="02 — Tarefas · hoje, próximas e atrasadas" data-en="02 — Tasks · today, upcoming and overdue" data-es="02 — Tareas · hoy, próximas y atrasadas">02 — Tarefas · hoje, próximas e atrasadas</figcaption>
+    </figure>
+    <figure class="shot-frame">
+      <img src="images/telas_lifeos/celular-calendar.png" alt="Agenda no celular" loading="lazy">
+      <figcaption data-pt="03 — Agenda · compromissos por categoria" data-en="03 — Calendar · appointments by category" data-es="03 — Agenda · compromisos por categoría">03 — Agenda · compromissos por categoria</figcaption>
+    </figure>
+    <figure class="shot-frame">
+      <img src="images/telas_lifeos/celular-health.png" alt="Saúde da família no celular" loading="lazy">
+      <figcaption data-pt="04 — Saúde · histórico por pessoa" data-en="04 — Health · history per person" data-es="04 — Salud · historial por persona">04 — Saúde · histórico por pessoa</figcaption>
+    </figure>
+    <figure class="shot-frame">
+      <img src="images/telas_lifeos/celular-finance.png" alt="Finanças no celular" loading="lazy">
+      <figcaption data-pt="05 — Finanças · orçamento e contas a pagar" data-en="05 — Finance · budget and bills" data-es="05 — Finanzas · presupuesto y cuentas">05 — Finanças · orçamento e contas a pagar</figcaption>
+    </figure>
+    <figure class="shot-frame">
+      <img src="images/telas_lifeos/celular-events.png" alt="Eventos no celular" loading="lazy">
+      <figcaption data-pt="06 — Eventos · convidados, checklist e gastos" data-en="06 — Events · guests, checklist and costs" data-es="06 — Eventos · invitados, checklist y gastos">06 — Eventos · convidados, checklist e gastos</figcaption>
+    </figure>
+  </div>
+
+  <p class="shot-intro" data-pt="Protótipo para apresentação" data-en="Presentation prototype" data-es="Prototipo para presentación">Protótipo para apresentação</p>
+  <figure class="shot-frame" style="margin-top:16px;">
+    <img src="images/telas_lifeos/prototipo.png" alt="Página de protótipo: o app real rodando dentro de uma moldura de celular no navegador" loading="lazy">
+    <figcaption data-pt="07 — O app real dentro de uma moldura de celular, navegável direto no navegador do desktop" data-en="07 — The real app inside a phone frame, navigable straight from a desktop browser" data-es="07 — La app real dentro de un marco de celular, navegable directo en el navegador del desktop">07 — O app real dentro de uma moldura de celular, navegável direto no navegador do desktop</figcaption>
+  </figure>
+</section>
+
+<!-- 06 IDENTIDADE -->
+<section class="case-section" id="sistema">
+  <div class="section-eyebrow"><span class="section-num">06</span><span class="section-label" data-pt="Identidade visual" data-en="Visual identity" data-es="Identidad visual">Identidade visual</span></div>
+  <h2 class="section-title" data-pt="Sistema aplicado: &lt;em&gt;Inter, oliva e grafite&lt;/em&gt;" data-en="Applied system: &lt;em&gt;Inter, olive and graphite&lt;/em&gt;" data-es="Sistema aplicado: &lt;em&gt;Inter, oliva y grafito&lt;/em&gt;">Sistema aplicado: <em>Inter, oliva e grafite</em></h2>
+  <div class="section-body">
+    <p data-pt="Um app que a gente abre várias vezes por dia precisa ser calmo. O fundo off-white #F7F7F3 e o grafite #30342F dão leitura confortável. O oliva #65734F é a única cor de ação, então o olho sempre sabe onde tocar. As cores de estado (sucesso, atenção, erro) foram escurecidas depois da auditoria de acessibilidade para passar no contraste WCAG AA." data-en="An app you open several times a day needs to be calm. The off-white #F7F7F3 background and graphite #30342F make reading comfortable. Olive #65734F is the only action colour, so the eye always knows where to tap. The status colours (success, warning, error) were darkened after the accessibility audit to pass WCAG AA contrast." data-es="Una app que se abre varias veces al día necesita ser calma. El fondo off-white #F7F7F3 y el grafito #30342F dan una lectura cómoda. El oliva #65734F es el único color de acción, así el ojo siempre sabe dónde tocar. Los colores de estado (éxito, atención, error) se oscurecieron después de la auditoría de accesibilidad para pasar el contraste WCAG AA.">Um app que a gente abre várias vezes por dia precisa ser calmo. O fundo off-white #F7F7F3 e o grafite #30342F dão leitura confortável. O oliva #65734F é a única cor de ação, então o olho sempre sabe onde tocar. As cores de estado (sucesso, atenção, erro) foram escurecidas depois da auditoria de acessibilidade para passar no contraste WCAG AA.</p>
+  </div>
+
+  <div class="ds-showcase">
+    <div class="ds-title">Design System · LifeOS</div>
+    <div class="ds-row">
+      <div class="ds-row-label" data-pt="Paleta de cores" data-en="Color palette" data-es="Paleta de colores">Paleta de cores</div>
+      <div class="ds-swatches">
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#65734F;"></div><span class="ds-swatch-name">#65734F</span></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#30342F;"></div><span class="ds-swatch-name">#30342F</span></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#E9ECE4;"></div><span class="ds-swatch-name">#E9ECE4</span></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#F7F7F3;"></div><span class="ds-swatch-name">#F7F7F3</span></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#FFFFFF;"></div><span class="ds-swatch-name">#FFFFFF</span></div>
+        <div class="ds-swatch"><div class="ds-swatch-color" style="background:#585C55;"></div><span class="ds-swatch-name">#585C55</span></div>
+      </div>
+    </div>
+    <div class="ds-row">
+      <div class="ds-row-label" data-pt="Tipografia · Inter" data-en="Typography · Inter" data-es="Tipografía · Inter">Tipografia · Inter</div>
+      <div class="ds-type-sample">
+        <div class="ds-type-row"><span class="ds-type-row-tag">H1</span><div><span class="ds-inter ds-type-h1" data-pt="Boa noite, Camilla." data-en="Good evening, Camilla." data-es="Buenas noches, Camilla.">Boa noite, Camilla.</span><div class="ds-type-meta">Inter 600 · 28px</div></div></div>
+        <div class="ds-type-row"><span class="ds-type-row-tag">H2</span><div><span class="ds-inter ds-type-h2" data-pt="Tarefas de hoje" data-en="Today's tasks" data-es="Tareas de hoy">Tarefas de hoje</span><div class="ds-type-meta">Inter 600 · 18px</div></div></div>
+        <div class="ds-type-row"><span class="ds-type-row-tag">Body</span><div><span class="ds-inter ds-type-body" data-pt="3 tarefas para hoje · próximo compromisso amanhã" data-en="3 tasks for today · next appointment tomorrow" data-es="3 tareas para hoy · próximo compromiso mañana">3 tarefas para hoje · próximo compromisso amanhã</span><div class="ds-type-meta">Inter 400 · 15px</div></div></div>
+        <div class="ds-type-row"><span class="ds-type-row-tag">Caption</span><div><span class="ds-inter ds-type-caption" data-pt="Prioridade principal · Esta semana" data-en="Main priority · This week" data-es="Prioridad principal · Esta semana">Prioridade principal · Esta semana</span><div class="ds-type-meta">Inter 600 · 11px · uppercase</div></div></div>
+      </div>
+    </div>
+    <div class="ds-row">
+      <div class="ds-row-label" data-pt="Componentes base" data-en="Base components" data-es="Componentes base">Componentes base</div>
+      <div class="ds-components">
+        <button class="ds-btn-primary" data-pt="+ Nova tarefa" data-en="+ New task" data-es="+ Nueva tarea">+ Nova tarefa</button>
+        <button class="ds-btn-ghost" data-pt="+ Receita" data-en="+ Income" data-es="+ Ingreso">+ Receita</button>
+        <span class="ds-fab" aria-hidden="true">+</span>
+        <span class="ds-badge ds-badge-soft" data-pt="Agendada" data-en="Scheduled" data-es="Agendada">Agendada</span>
+        <span class="ds-badge ds-badge-warn">High</span>
+        <span class="ds-badge ds-badge-error" data-pt="Vencida" data-en="Overdue" data-es="Vencida">Vencida</span>
+        <span class="ds-badge ds-badge-ok" data-pt="Pago" data-en="Paid" data-es="Pagado">Pago</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 IMPLEMENTAÇÃO -->
+<section class="case-section" id="implementacao">
+  <div class="section-eyebrow"><span class="section-num">07</span><span class="section-label" data-pt="Implementação" data-en="Implementation" data-es="Implementación">Implementação</span></div>
+  <h2 class="section-title" data-pt="Um app de verdade, &lt;em&gt;não só um protótipo&lt;/em&gt;" data-en="A real app, &lt;em&gt;not just a prototype&lt;/em&gt;" data-es="Una app de verdad, &lt;em&gt;no solo un prototipo&lt;/em&gt;">Um app de verdade, <em>não só um protótipo</em></h2>
+  <div class="section-body"><p data-pt="O LifeOS é um PWA completo: instala na tela inicial, funciona offline e tem backend próprio. A arquitetura separa a interface dos dados, então o mesmo app roda em modo demonstração (no navegador) ou conectado ao banco real." data-en="LifeOS is a complete PWA: it installs on the home screen, works offline and has its own backend. The architecture separates the interface from the data, so the same app runs in demo mode (in the browser) or connected to the real database." data-es="LifeOS es un PWA completo: se instala en la pantalla de inicio, funciona offline y tiene backend propio. La arquitectura separa la interfaz de los datos, así la misma app corre en modo demostración (en el navegador) o conectada a la base real.">O LifeOS é um PWA completo: instala na tela inicial, funciona offline e tem backend próprio. A arquitetura separa a interface dos dados, então o mesmo app roda em modo demonstração (no navegador) ou conectado ao banco real.</p></div>
+  <div class="process-list">
+    <div class="process-item">
+      <span class="process-date">Front-end</span>
+      <span class="process-text" data-pt="React 18, TypeScript em modo estrito, Vite e Tailwind v4 com os design tokens como variáveis. Páginas carregadas sob demanda." data-en="React 18, strict-mode TypeScript, Vite and Tailwind v4 with the design tokens as variables. Pages loaded on demand." data-es="React 18, TypeScript en modo estricto, Vite y Tailwind v4 con los design tokens como variables. Páginas cargadas bajo demanda.">React 18, TypeScript em modo estrito, Vite e Tailwind v4 com os design tokens como variáveis. Páginas carregadas sob demanda.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date">PWA</span>
+      <span class="process-text" data-pt="Manifesto e service worker próprios: instalável no iPhone e no Android, abre em tela cheia e mantém as telas disponíveis sem internet." data-en="Custom manifest and service worker: installable on iPhone and Android, opens full screen and keeps screens available offline." data-es="Manifiesto y service worker propios: instalable en iPhone y Android, abre en pantalla completa y mantiene las pantallas disponibles sin internet.">Manifesto e service worker próprios: instalável no iPhone e no Android, abre em tela cheia e mantém as telas disponíveis sem internet.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date" data-pt="Dados" data-en="Data" data-es="Datos">Dados</span>
+      <span class="process-text" data-pt="Supabase (Postgres) com &lt;strong&gt;Row Level Security em todas as tabelas&lt;/strong&gt;, arquivos em bucket privado com links temporários e validação de tamanho e tipo também no servidor." data-en="Supabase (Postgres) with &lt;strong&gt;Row Level Security on every table&lt;/strong&gt;, files in a private bucket with temporary links and size and type validation on the server too." data-es="Supabase (Postgres) con &lt;strong&gt;Row Level Security en todas las tablas&lt;/strong&gt;, archivos en bucket privado con links temporales y validación de tamaño y tipo también en el servidor.">Supabase (Postgres) com <strong>Row Level Security em todas as tabelas</strong>, arquivos em bucket privado com links temporários e validação de tamanho e tipo também no servidor.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date" data-pt="Lembretes" data-en="Reminders" data-es="Recordatorios">Lembretes</span>
+      <span class="process-text" data-pt="Funções no servidor agendadas a cada 10 minutos enviam Web Push e e-mail. Cada aviso tem chave única e é reservado antes do envio, então &lt;strong&gt;nunca sai duplicado&lt;/strong&gt;." data-en="Server functions scheduled every 10 minutes send Web Push and email. Each alert has a unique key and is reserved before sending, so it &lt;strong&gt;is never sent twice&lt;/strong&gt;." data-es="Funciones en el servidor programadas cada 10 minutos envían Web Push y e-mail. Cada aviso tiene clave única y se reserva antes del envío, así &lt;strong&gt;nunca sale duplicado&lt;/strong&gt;.">Funções no servidor agendadas a cada 10 minutos enviam Web Push e e-mail. Cada aviso tem chave única e é reservado antes do envio, então <strong>nunca sai duplicado</strong>.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date" data-pt="Qualidade" data-en="Quality" data-es="Calidad">Qualidade</span>
+      <span class="process-text" data-pt="Testes automatizados (Vitest) para recorrência, fusos horários, lembretes e .ics. CI no GitHub Actions roda tipos, testes, build e auditoria de dependências a cada push." data-en="Automated tests (Vitest) for recurrence, time zones, reminders and .ics. CI on GitHub Actions runs types, tests, build and dependency audit on every push." data-es="Tests automatizados (Vitest) para recurrencia, zonas horarias, recordatorios y .ics. CI en GitHub Actions corre tipos, tests, build y auditoría de dependencias en cada push.">Testes automatizados (Vitest) para recorrência, fusos horários, lembretes e .ics. CI no GitHub Actions roda tipos, testes, build e auditoria de dependências a cada push.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date" data-pt="Segurança" data-en="Security" data-es="Seguridad">Segurança</span>
+      <span class="process-text" data-pt="Content Security Policy restritiva, HSTS e demais cabeçalhos de proteção. Nenhuma credencial no código, e o ambiente de demonstração não usa dados pessoais reais." data-en="Strict Content Security Policy, HSTS and other protection headers. No credentials in the code, and the demo environment uses no real personal data." data-es="Content Security Policy restrictiva, HSTS y demás cabeceras de protección. Ninguna credencial en el código, y el entorno de demostración no usa datos personales reales.">Content Security Policy restritiva, HSTS e demais cabeçalhos de proteção. Nenhuma credencial no código, e o ambiente de demonstração não usa dados pessoais reais.</span>
+    </div>
+    <div class="process-item">
+      <span class="process-date">Deploy</span>
+      <span class="process-text" data-pt="Código no GitHub e publicação automática na Vercel a cada push, incluindo a página de protótipo com moldura de celular para apresentações." data-en="Code on GitHub and automatic publishing on Vercel on every push, including the phone-frame prototype page for presentations." data-es="Código en GitHub y publicación automática en Vercel en cada push, incluyendo la página de prototipo con marco de celular para presentaciones.">Código no GitHub e publicação automática na Vercel a cada push, incluindo a página de protótipo com moldura de celular para apresentações.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 08 RESULTADOS -->
+<section class="case-section" id="resultados">
+  <div class="section-eyebrow"><span class="section-num">08</span><span class="section-label" data-pt="Resultados" data-en="Results" data-es="Resultados">Resultados</span></div>
+  <h2 class="section-title" data-pt="Cinco sprints, &lt;em&gt;um produto no ar&lt;/em&gt;" data-en="Five sprints, &lt;em&gt;one product live&lt;/em&gt;" data-es="Cinco sprints, &lt;em&gt;un producto en el aire&lt;/em&gt;">Cinco sprints, <em>um produto no ar</em></h2>
+  <div class="section-body"><p data-pt="Todos os sprints da especificação foram entregues, testados e validados antes do seguinte começar:" data-en="Every sprint in the specification was delivered, tested and validated before the next one started:" data-es="Todos los sprints de la especificación fueron entregados, probados y validados antes de que empezara el siguiente:">Todos os sprints da especificação foram entregues, testados e validados antes do seguinte começar:</p></div>
+  <div class="results-grid">
+    <div class="result-stat"><div class="result-num">10</div><div class="result-label" data-pt="Módulos integrados, do trabalho à saúde da família" data-en="Integrated modules, from work to family health" data-es="Módulos integrados, del trabajo a la salud de la familia">Módulos integrados, do trabalho à saúde da família</div></div>
+    <div class="result-stat"><div class="result-num">44</div><div class="result-label" data-pt="Testes automatizados passando na CI" data-en="Automated tests passing in CI" data-es="Tests automatizados pasando en la CI">Testes automatizados passando na CI</div></div>
+    <div class="result-stat"><div class="result-num">−37%</div><div class="result-label" data-pt="No pacote inicial com carregamento sob demanda (406 → 255 kB)" data-en="Initial bundle with on-demand loading (406 → 255 kB)" data-es="En el paquete inicial con carga bajo demanda (406 → 255 kB)">No pacote inicial com carregamento sob demanda (406 → 255 kB)</div></div>
+    <div class="result-stat"><div class="result-num">AA</div><div class="result-label" data-pt="Contraste WCAG nos textos e estados, verificado em todas as rotas" data-en="WCAG contrast on text and states, checked on every route" data-es="Contraste WCAG en textos y estados, verificado en todas las rutas">Contraste WCAG nos textos e estados, verificado em todas as rotas</div></div>
+  </div>
+  <div class="section-body" style="margin-top:32px;">
+    <p data-pt="Hoje o LifeOS está publicado em modo demonstração, com dados fictícios, e pode ser instalado e testado em qualquer celular. O backend com banco, login e lembretes pelo servidor está pronto e documentado; ativá-lo é o próximo passo para o uso diário real." data-en="Today LifeOS is published in demo mode, with fictional data, and can be installed and tested on any phone. The backend with database, login and server reminders is ready and documented; turning it on is the next step for real daily use." data-es="Hoy LifeOS está publicado en modo demostración, con datos ficticios, y se puede instalar y probar en cualquier celular. El backend con base de datos, login y recordatorios desde el servidor está listo y documentado; activarlo es el próximo paso para el uso diario real.">Hoje o LifeOS está publicado em modo demonstração, com dados fictícios, e pode ser instalado e testado em qualquer celular. O backend com banco, login e lembretes pelo servidor está pronto e documentado; ativá-lo é o próximo passo para o uso diário real.</p>
+  </div>
+</section>
+
+<!-- 09 APRENDIZADOS -->
+<section class="case-section" id="aprendizados">
+  <div class="section-eyebrow"><span class="section-num">09</span><span class="section-label" data-pt="Aprendizados" data-en="Learnings" data-es="Aprendizajes">Aprendizados</span></div>
+  <h2 class="section-title" data-pt="O que esse projeto me ensinou &lt;em&gt;sobre desenhar com IA&lt;/em&gt;" data-en="What this project taught me &lt;em&gt;about designing with AI&lt;/em&gt;" data-es="Lo que este proyecto me enseñó &lt;em&gt;sobre diseñar con IA&lt;/em&gt;">O que esse projeto me ensinou <em>sobre desenhar com IA</em></h2>
+  <div class="section-body"><p data-pt="Foi o meu projeto mais ambicioso de ponta a ponta, e o primeiro em que a IA escreveu boa parte do código enquanto eu conduzia produto, design e validação. Três aprendizados centrais:" data-en="It was my most ambitious end-to-end project, and the first in which AI wrote much of the code while I led product, design and validation. Three core learnings:" data-es="Fue mi proyecto más ambicioso de punta a punta, y el primero en que la IA escribió buena parte del código mientras yo conducía producto, diseño y validación. Tres aprendizajes centrales:">Foi o meu projeto mais ambicioso de ponta a ponta, e o primeiro em que a IA escreveu boa parte do código enquanto eu conduzia produto, design e validação. Três aprendizados centrais:</p></div>
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Aprendizado 01" data-en="Learning 01" data-es="Aprendizaje 01">Aprendizado 01</div>
+      <div class="insight-card-text" data-pt="A especificação é o design. Quanto mais clara a visão, as regras e as restrições (inclusive o que &lt;strong&gt;não&lt;/strong&gt; fazer, como fingir integrações), melhor e mais coerente foi o resultado de cada sprint." data-en="The specification is the design. The clearer the vision, rules and constraints (including what &lt;strong&gt;not&lt;/strong&gt; to do, like faking integrations), the better and more consistent each sprint's result." data-es="La especificación es el diseño. Cuanto más clara la visión, las reglas y las restricciones (incluso lo que &lt;strong&gt;no&lt;/strong&gt; hacer, como fingir integraciones), mejor y más coherente fue el resultado de cada sprint.">A especificação é o design. Quanto mais clara a visão, as regras e as restrições (inclusive o que <strong>não</strong> fazer, como fingir integrações), melhor e mais coerente foi o resultado de cada sprint.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Aprendizado 02" data-en="Learning 02" data-es="Aprendizaje 02">Aprendizado 02</div>
+      <div class="insight-card-text" data-pt="Validar antes de avançar evita retrabalho. Testar cada sprint no navegador, no celular e com auditoria automática pegou problemas reais, como cores que não passavam no contraste e formulários que quebravam em telas estreitas." data-en="Validating before moving on avoids rework. Testing each sprint in the browser, on the phone and with automated audits caught real problems, like colours that failed contrast and forms that broke on narrow screens." data-es="Validar antes de avanzar evita retrabajo. Probar cada sprint en el navegador, en el celular y con auditoría automática detectó problemas reales, como colores que no pasaban el contraste y formularios que se rompían en pantallas estrechas.">Validar antes de avançar evita retrabalho. Testar cada sprint no navegador, no celular e com auditoria automática pegou problemas reais, como cores que não passavam no contraste e formulários que quebravam em telas estreitas.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Aprendizado 03" data-en="Learning 03" data-es="Aprendizaje 03">Aprendizado 03</div>
+      <div class="insight-card-text" data-pt="Confiança também é UX. Em um app com dados de saúde e finanças, decisões invisíveis (privacidade por padrão, lembrete que nunca duplica, integração descrita com honestidade) pesam tanto quanto a interface." data-en="Trust is UX too. In an app with health and financial data, invisible decisions (privacy by default, reminders that never duplicate, honestly described integrations) matter as much as the interface." data-es="La confianza también es UX. En una app con datos de salud y finanzas, las decisiones invisibles (privacidad por defecto, recordatorio que nunca se duplica, integración descrita con honestidad) pesan tanto como la interfaz.">Confiança também é UX. Em um app com dados de saúde e finanças, decisões invisíveis (privacidade por padrão, lembrete que nunca duplica, integração descrita com honestidade) pesam tanto quanto a interface.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-label" data-pt="Próximos passos" data-en="Next steps" data-es="Próximos pasos">Próximos passos</div>
+      <div class="insight-card-text" data-pt="Ativar o backend para uso diário real, observar a rotina por algumas semanas e medir o que de fato substitui as ferramentas antigas: quais módulos são abertos, quais lembretes ajudam e quais viram ruído." data-en="Turn on the backend for real daily use, observe the routine for a few weeks and measure what actually replaces the old tools: which modules get opened, which reminders help and which become noise." data-es="Activar el backend para el uso diario real, observar la rutina durante algunas semanas y medir qué reemplaza de verdad a las herramientas antiguas: qué módulos se abren, qué recordatorios ayudan y cuáles se vuelven ruido.">Ativar o backend para uso diário real, observar a rotina por algumas semanas e medir o que de fato substitui as ferramentas antigas: quais módulos são abertos, quais lembretes ajudam e quais viram ruído.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="case-cta">
+  <div class="section-eyebrow" style="justify-content:center;"><span class="section-label" data-pt="Ver o projeto" data-en="See the project" data-es="Ver el proyecto">Ver o projeto</span></div>
+  <h2 class="section-title" data-pt="Quer usar o LifeOS &lt;em&gt;como se estivesse no celular?&lt;/em&gt;" data-en="Want to use LifeOS &lt;em&gt;as if it were on your phone?&lt;/em&gt;" data-es="¿Quieres usar LifeOS &lt;em&gt;como si estuviera en tu celular?&lt;/em&gt;">Quer usar o LifeOS <em>como se estivesse no celular?</em></h2>
+  <div class="cta-links">
+    <a href="https://lifeos-zeta-puce.vercel.app/prototipo" target="_blank" rel="noopener" class="btn-cta-primary" data-pt="Abrir protótipo navegável →" data-en="Open navigable prototype →" data-es="Abrir prototipo navegable →">Abrir protótipo navegável →</a>
+    <a href="index.html" class="btn-cta-ghost" data-pt="Voltar ao portfólio" data-en="Back to portfolio" data-es="Volver al portafolio">Voltar ao portfólio</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Camilla Pestana</p>
+  <p data-pt="Case study · Product Design &amp; Front-end" data-en="Case study · Product Design &amp; Front-end" data-es="Case study · Product Design &amp; Front-end">Case study · Product Design &amp; Front-end</p>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.querySelectorAll('[data-pt]').forEach(el => {
+      const text = el.getAttribute('data-' + lang);
+      if (text !== null) el.innerHTML = text;
+    });
+    document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+    localStorage.setItem('lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : (lang === 'es' ? 'es' : 'pt-BR'));
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    const saved = localStorage.getItem('lang') || 'pt';
+    if (saved !== 'pt') setLang(saved);
+  });
+</script>
+
+</body>
+</html>
