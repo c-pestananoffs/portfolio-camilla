@@ -157,6 +157,38 @@
   /* coluna esquerda gruda enquanto a colagem rola */
   .split-left{position:sticky;top:110px}
 
+  /* indicador de progresso da lista de projetos */
+  .tracker{margin-top:48px}
+  .tracker-head{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .tracker-num{
+    font-family:var(--serif);font-size:44px;font-weight:300;line-height:1;color:var(--pink);
+    min-width:62px;
+  }
+  .tracker-total{font-size:14px;color:var(--gray);font-weight:300}
+  .tracker-bar{flex:1;height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-left:6px}
+  .tracker-bar i{
+    display:block;height:100%;width:16.6%;background:var(--pink);border-radius:2px;
+    transition:width .55s cubic-bezier(.22,1,.36,1);
+  }
+  .tracker-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .tracker-go{
+    position:relative;display:flex;align-items:baseline;gap:8px;width:100%;
+    padding:7px 0 7px 18px;background:none;border:none;text-align:left;
+    font-family:inherit;font-size:14.5px;font-weight:300;color:var(--gray);opacity:.5;
+    transition:color .35s ease,opacity .35s ease,transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .tracker-go:hover{opacity:.85;color:var(--text)}
+  .tracker-go::before{
+    content:'';position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;
+    border-radius:50%;background:var(--pink);
+    transform:scale(0);transition:transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .tracker-go.is-now{color:var(--text);opacity:1;transform:translateX(4px)}
+  .tracker-go.is-now::before{transform:scale(1)}
+  .tracker-go.is-now .tracker-i{display:none}
+  .tracker-i{color:var(--gray);font-variant-numeric:tabular-nums}
+  @media (max-width:1024px){ .tracker{display:none} }
+
   /* colagem: sangra um pouco pra fora da margem, igual à referência */
   .collage{position:relative;margin-right:-6vw}
   .collage-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
@@ -498,6 +530,15 @@
       <div class="section-label" data-pt="Trabalhos selecionados" data-en="Selected work" data-es="Trabajos seleccionados">Trabalhos selecionados</div>
       <h2 data-pt="Do problema, <em>ao produto</em>" data-en="From the problem, <em>to the product</em>" data-es="Del problema, <em>al producto</em>">Do problema, <em>ao produto</em></h2>
       <p data-pt="Seis projetos onde discovery, interface e código se encontram. Clique em qualquer card para ver o resumo, as métricas e o case completo." data-en="Six projects where discovery, interface and code meet. Click any card for the summary, the metrics and the full case study." data-es="Seis proyectos donde discovery, interfaz y código se encuentran. Haz clic en cualquier card para ver el resumen, las métricas y el caso completo.">Seis projetos onde discovery, interface e código se encontram. Clique em qualquer card para ver o resumo, as métricas e o case completo.</p>
+
+      <div class="tracker" id="tracker">
+        <div class="tracker-head">
+          <span class="tracker-num" id="tracker-num">01</span>
+          <span class="tracker-total" id="tracker-total">/ 06</span>
+          <span class="tracker-bar"><i id="tracker-fill"></i></span>
+        </div>
+        <ol class="tracker-list" id="tracker-list"></ol>
+      </div>
     </div>
 
     <div class="collage" id="collage">
@@ -1498,6 +1539,7 @@ function setLang(lang){
   document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : (lang === 'es' ? 'es' : 'pt-BR'));
 
   if (window.rebuildTextFill) window.rebuildTextFill();
+  if (window.remarcarTracker) window.remarcarTracker();
   if (openIndex >= 0 && modal.classList.contains('open')) openModal(openIndex, false);
 }
 
@@ -1561,6 +1603,71 @@ setLang(LANG);
     const alvo = document.documentElement.scrollHeight - innerHeight;
     scrollTo({ top: alvo, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
+})();
+
+/* ---------- lista lateral que acompanha o scroll ---------- */
+(() => {
+  const box = document.getElementById('tracker');
+  if (!box) return;
+  const lista = document.getElementById('tracker-list');
+  const num   = document.getElementById('tracker-num');
+  const total = document.getElementById('tracker-total');
+  const fill  = document.getElementById('tracker-fill');
+
+  // nome curto de cada projeto, pra caber numa linha
+  const CURTO = {
+    'payflow':      {pt:'PayFlow — Pagamento de Professores', en:'PayFlow — Teacher Payroll',        es:'PayFlow — Pago de Profesores'},
+    'daniel-noffs': {pt:'Daniel Noffs — Personal Trainer',    en:'Daniel Noffs — Personal Trainer',  es:'Daniel Noffs — Entrenador Personal'},
+    'escola-aberta':{pt:'Escola Aberta — on-Hive',            en:'Escola Aberta — on-Hive',          es:'Escola Aberta — on-Hive'},
+    'lifeos':       {pt:'LifeOS — Sistema operacional pessoal', en:'LifeOS — Personal operating system', es:'LifeOS — Sistema operativo personal'},
+    'tawareski':    {pt:'Tawareski — Advocacia',              en:'Tawareski — Law firm',             es:'Tawareski — Abogacía'},
+    'filafavo':     {pt:'FilaFavo — Lembrancinhas em 3D',     en:'FilaFavo — 3D party favors',       es:'FilaFavo — Recuerdos en 3D'}
+  };
+  const nome = (p, l) => (CURTO[p.id] && CURTO[p.id][l]) || p.title[l] || p.title.pt;
+  const dois = n => String(n).padStart(2, '0');
+
+  const cartoes = [...document.querySelectorAll('.work-item')];
+  if (!cartoes.length) return;
+  total.textContent = '/ ' + dois(PROJECTS.length);
+
+  lista.innerHTML = PROJECTS.map((p, i) => `
+    <li>
+      <button type="button" class="tracker-go" data-ir="${i}"
+              data-pt="<span class='tracker-i'>${dois(i+1)}.</span><span>${nome(p,'pt')}</span>"
+              data-en="<span class='tracker-i'>${dois(i+1)}.</span><span>${nome(p,'en')}</span>"
+              data-es="<span class='tracker-i'>${dois(i+1)}.</span><span>${nome(p,'es')}</span>"
+      ><span class="tracker-i">${dois(i+1)}.</span><span>${nome(p, LANG)}</span></button>
+    </li>`).join('');
+
+  const botoes = [...lista.querySelectorAll('.tracker-go')];
+  botoes.forEach(b => b.addEventListener('click', () => {
+    cartoes[+b.dataset.ir].scrollIntoView({
+      block: 'center',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+  }));
+
+  let atual = -1, agendado = false;
+  function marcar(){
+    agendado = false;
+    const linha = innerHeight * 0.52;
+    let i = 0;
+    for (let k = 0; k < cartoes.length; k++){
+      if (cartoes[k].getBoundingClientRect().top <= linha) i = k;
+    }
+    if (i === atual) return;
+    atual = i;
+    num.textContent = dois(i + 1);
+    fill.style.width = ((i + 1) / PROJECTS.length * 100).toFixed(2) + '%';
+    botoes.forEach((b, k) => b.classList.toggle('is-now', k === i));
+  }
+  function pedir(){ if (!agendado){ agendado = true; requestAnimationFrame(marcar); } }
+
+  addEventListener('scroll', pedir, { passive:true });
+  addEventListener('resize', pedir);
+  marcar();
+  // depois da troca de idioma os botões são reescritos: reaplica o destaque
+  window.remarcarTracker = () => { atual = -1; marcar(); };
 })();
 </script>
 </body>
