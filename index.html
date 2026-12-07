@@ -529,7 +529,7 @@
     <div class="split-left">
       <div class="section-label" data-pt="Trabalhos selecionados" data-en="Selected work" data-es="Trabajos seleccionados">Trabalhos selecionados</div>
       <h2 data-pt="Do problema, <em>ao produto</em>" data-en="From the problem, <em>to the product</em>" data-es="Del problema, <em>al producto</em>">Do problema, <em>ao produto</em></h2>
-      <p data-pt="Seis projetos onde discovery, interface e código se encontram. Clique em qualquer card para ver o resumo, as métricas e o case completo." data-en="Six projects where discovery, interface and code meet. Click any card for the summary, the metrics and the full case study." data-es="Seis proyectos donde discovery, interfaz y código se encuentran. Haz clic en cualquier card para ver el resumen, las métricas y el caso completo.">Seis projetos onde discovery, interface e código se encontram. Clique em qualquer card para ver o resumo, as métricas e o case completo.</p>
+      <p data-pt="Cinco projetos onde discovery, interface e código se encontram. Clique em qualquer card para ver o resumo, as métricas e o case completo." data-en="Five projects where discovery, interface and code meet. Click any card for the summary, the metrics and the full case study." data-es="Cinco proyectos donde discovery, interfaz y código se encuentran. Haz clic en cualquier card para ver el resumen, las métricas y el caso completo.">Cinco projetos onde discovery, interface e código se encontram. Clique em qualquer card para ver o resumo, as métricas e o case completo.</p>
 
       <div class="tracker" id="tracker">
         <div class="tracker-head">
@@ -822,43 +822,6 @@ const PROJECTS = [
     },
     caseUrl:'case-study-tawareski.html',
     liveUrl:'https://cspestana.github.io/Tawareski-advocacia/',
-    liveLabel:{pt:'Visitar o site',en:'Visit the site',es:'Visitar el sitio'}
-  },
-  {
-    id:'filafavo',
-    img:'images/lp-filafavo.png',
-    tags:{pt:['UX/UI','Front-end'],en:['UX/UI','Front-end'],es:['UX/UI','Front-end']},
-    title:{
-      pt:'FilaFavo — Lembrancinhas em 3D',
-      en:'FilaFavo — 3D-printed party favors',
-      es:'FilaFavo — Recuerdos de fiesta en 3D'
-    },
-    sub:{
-      pt:'Naming, identidade visual e landing page de catálogo para um negócio de impressão 3D.',
-      en:'Naming, visual identity and a catalog landing page for a 3D printing business.',
-      es:'Naming, identidad visual y landing page de catálogo para un negocio de impresión 3D.'
-    },
-    body:{
-      pt:[
-        'Nasceu de um problema que eu mesma vivi ao planejar o primeiro aniversário da minha filha: lembrancinha de festa infantil é quase sempre guloseima.',
-        'A pesquisa foi etnográfica e orgânica, em conversas reais com outras mães. O naming ganhou três camadas de leitura (filamento, favor e favo de mel) que viraram conceito visual.'
-      ],
-      en:[
-        'It came out of a problem I lived myself while planning my daughter\'s first birthday: party favors for kids are almost always candy.',
-        'The research was ethnographic and organic, in real conversations with other mothers. The naming gained three layers of meaning (filament, favor and honeycomb) that turned into a visual concept.'
-      ],
-      es:[
-        'Nació de un problema que yo misma viví al planear el primer cumpleaños de mi hija: el recuerdo de fiesta infantil casi siempre es dulce.',
-        'La investigación fue etnográfica y orgánica, en conversaciones reales con otras madres. El naming ganó tres capas de lectura (filamento, favor y panal) que se volvieron concepto visual.'
-      ]
-    },
-    metrics:{
-      pt:[['0→1','da ideia ao produto digital completo'],['16','modelos no catálogo inicial']],
-      en:[['0→1','from idea to a complete digital product'],['16','models in the initial catalog']],
-      es:[['0→1','de la idea al producto digital completo'],['16','modelos en el catálogo inicial']]
-    },
-    caseUrl:'case-study-filafavo.html',
-    liveUrl:'https://cspestana.github.io/FilaFavo/',
     liveLabel:{pt:'Visitar o site',en:'Visit the site',es:'Visitar el sitio'}
   }
 ];
@@ -1620,8 +1583,7 @@ setLang(LANG);
     'daniel-noffs': {pt:'Daniel Noffs — Personal Trainer',    en:'Daniel Noffs — Personal Trainer',  es:'Daniel Noffs — Entrenador Personal'},
     'escola-aberta':{pt:'Escola Aberta — on-Hive',            en:'Escola Aberta — on-Hive',          es:'Escola Aberta — on-Hive'},
     'lifeos':       {pt:'LifeOS — Sistema operacional pessoal', en:'LifeOS — Personal operating system', es:'LifeOS — Sistema operativo personal'},
-    'tawareski':    {pt:'Tawareski — Advocacia',              en:'Tawareski — Law firm',             es:'Tawareski — Abogacía'},
-    'filafavo':     {pt:'FilaFavo — Lembrancinhas em 3D',     en:'FilaFavo — 3D party favors',       es:'FilaFavo — Recuerdos en 3D'}
+    'tawareski':    {pt:'Tawareski — Advocacia',              en:'Tawareski — Law firm',             es:'Tawareski — Abogacía'}
   };
   const nome = (p, l) => (CURTO[p.id] && CURTO[p.id][l]) || p.title[l] || p.title.pt;
   const dois = n => String(n).padStart(2, '0');
