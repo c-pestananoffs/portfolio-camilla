@@ -25,21 +25,28 @@
   /* painel de conteúdo que desliza por cima do rodapé */
   .sheet{
     position:relative;z-index:2;
-    background:
-      linear-gradient(rgba(16,12,20,.82), rgba(16,12,20,.88)),
-      url('images/bg.jpg') center / cover fixed no-repeat,
-      var(--bg);
+    background:var(--bg);
     margin-bottom:var(--endH,420px);
     box-shadow:0 28px 70px rgba(0,0,0,.72), 0 10px 40px rgba(255,107,146,.10);
   }
   .wrap{max-width:1180px;margin:0 auto;padding:0 6vw}
 
-  /* ===== HERO ===== */
-  /* ===== ABERTURA LIMPA ===== */
+  /* ===== ABERTURA ===== */
   .opening{
+    position:relative;
     min-height:100vh;display:flex;flex-direction:column;
     align-items:center;justify-content:center;text-align:center;
   }
+
+  /* linha de cima: cargo */
+  .eyebrow{
+    font-size:clamp(10px,1.05vw,12px);font-weight:600;letter-spacing:.34em;
+    text-transform:uppercase;color:var(--gray);margin-bottom:clamp(22px,3.4vw,38px);
+    opacity:0;transform:translateY(10px);
+    transition:opacity .8s ease .1s,transform .8s cubic-bezier(.22,1,.36,1) .1s;
+  }
+  .is-in .eyebrow{opacity:1;transform:none}
+
   .name{
     font-family:var(--serif);font-weight:300;line-height:1.05;letter-spacing:-.02em;
     font-size:clamp(42px,8.4vw,116px);
@@ -60,20 +67,69 @@
   .is-in .ch > i{transform:translateY(0);opacity:1}
   .sp{display:inline-block;width:.3em}
 
-  /* fio e cargo */
-  .rule{
-    width:0;height:1px;margin:46px 0 26px;
-    background:linear-gradient(90deg,transparent,var(--pink),transparent);
-    transition:width 1.1s cubic-bezier(.22,1,.36,1) .55s;
-  }
-  .is-in .rule{width:min(240px,42vw)}
-  .role{
-    font-size:clamp(10px,1.1vw,12px);font-weight:600;letter-spacing:.34em;
-    text-transform:uppercase;color:var(--gray);
+  /* frase de apoio */
+  .tagline{
+    margin-top:clamp(26px,3.2vw,40px);max-width:30ch;
+    font-size:clamp(15px,1.5vw,19px);line-height:1.6;font-weight:300;color:var(--gray);
     opacity:0;transform:translateY(12px);
-    transition:opacity .9s ease .85s,transform .9s cubic-bezier(.22,1,.36,1) .85s;
+    transition:opacity .9s ease .8s,transform .9s cubic-bezier(.22,1,.36,1) .8s;
   }
-  .is-in .role{opacity:1;transform:none}
+  .is-in .tagline{opacity:1;transform:none}
+
+  /* ações */
+  .hero-actions{
+    display:flex;align-items:center;gap:clamp(18px,2.6vw,34px);flex-wrap:wrap;justify-content:center;
+    margin-top:clamp(34px,4.2vw,52px);
+    opacity:0;transform:translateY(14px);
+    transition:opacity .9s ease 1s,transform .9s cubic-bezier(.22,1,.36,1) 1s;
+  }
+  .is-in .hero-actions{opacity:1;transform:none}
+  .hero-btn{
+    font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:9px;
+    padding:14px 26px;border-radius:3px;border:1px solid var(--pink);
+    color:var(--pink);background:transparent;text-decoration:none;
+    transition:background .3s ease,color .3s ease;
+  }
+  .hero-btn:hover{background:var(--pink);color:#16121A}
+  .hero-btn .arw{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+  .hero-btn:hover .arw{transform:translateY(3px)}
+  .hero-link{
+    font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 4px;border:none;background:none;color:var(--text);text-decoration:none;
+    transition:color .3s ease;
+  }
+  .hero-link:hover{color:var(--pink)}
+  .hero-link::after{
+    content:'';width:5px;height:5px;border-radius:50%;background:var(--pink);
+    transition:transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .hero-link:hover::after{transform:scale(1.6)}
+
+  /* indicador de rolagem */
+  .scroll-hint{
+    position:absolute;left:50%;bottom:clamp(26px,4vh,46px);transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    opacity:0;transition:opacity 1s ease 1.3s;
+  }
+  .is-in .scroll-hint{opacity:1}
+  .scroll-hint span{
+    font-size:9.5px;font-weight:600;letter-spacing:.3em;text-transform:lowercase;color:var(--gray);
+    writing-mode:vertical-rl;
+  }
+  .scroll-hint i{
+    display:block;width:1px;height:58px;background:linear-gradient(var(--border),transparent);
+    position:relative;overflow:hidden;
+  }
+  .scroll-hint i::after{
+    content:'';position:absolute;left:0;top:-60%;width:1px;height:60%;
+    background:linear-gradient(transparent,var(--pink));
+    animation:scrollDrop 2.4s cubic-bezier(.6,0,.4,1) infinite;
+  }
+  @keyframes scrollDrop{0%{top:-60%}60%,100%{top:100%}}
+  @media (prefers-reduced-motion: reduce){ .scroll-hint i::after{animation:none;opacity:.5;top:20%} }
+  @media (max-height:620px){ .scroll-hint{display:none} }
 
   /* título da área dos cards */
   .split-left h2{
@@ -110,18 +166,35 @@
     background:none;border:none;text-align:left;font-family:inherit;color:inherit;cursor:pointer;
   }
   .work-item:last-child{margin-bottom:0}
-  .work-media{
-    position:relative;aspect-ratio:16/10;
-    transition:transform .45s cubic-bezier(.22,1,.36,1);
-  }
-  .work-media canvas{
-    display:block;width:100%;height:auto;
-    filter:drop-shadow(0 18px 40px rgba(0,0,0,.45));
-  }
-  .work-item:hover .work-media{transform:translateY(-7px)}
-  .work-item:focus-visible{outline:2px solid var(--pink);outline-offset:10px;border-radius:14px}
 
-  .work-info{padding-top:44px;display:flex;flex-direction:column;gap:9px;max-width:92%}
+  /* o card inteiro: moldura + barra de informação */
+  .work-card{
+    --panelc:var(--panel); --barc:#15111A;
+    position:relative;border-radius:18px;overflow:hidden;
+    background:var(--barc);border:1px solid var(--border);
+    box-shadow:0 20px 48px rgba(0,0,0,.5);
+    transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .35s ease,box-shadow .45s ease;
+  }
+  .work-item:hover .work-card{
+    transform:translateY(-7px);border-color:var(--pink);
+    box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,107,146,.18);
+  }
+  .work-item:focus-visible{outline:2px solid var(--pink);outline-offset:10px;border-radius:18px}
+
+  /* moldura colorida em volta da imagem, com os pontinhos de janela */
+  .work-frame{position:relative;background:var(--panelc);padding:10px 26px 0;transition:background .5s ease}
+  .work-dots{position:absolute;top:14px;left:18px;display:flex;gap:6px}
+  .work-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.26)}
+  .work-dots i:first-child{background:rgba(255,255,255,.4)}
+  .work-media{position:relative;aspect-ratio:16/10}
+  .work-media canvas{display:block;width:100%;height:auto}
+
+  /* barra de baixo */
+  .work-info{
+    display:flex;align-items:center;gap:20px;
+    padding:20px 22px 22px;background:var(--barc);transition:background .5s ease;
+  }
+  .work-text{display:flex;flex-direction:column;gap:11px;min-width:0;flex:1}
   .work-tags{display:flex;gap:7px;flex-wrap:wrap}
   .work-tag{
     font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
@@ -129,6 +202,13 @@
   }
   .work-title{font-family:var(--serif);font-size:23px;font-weight:400;line-height:1.2;transition:color .25s}
   .work-item:hover .work-title{color:var(--pink)}
+  .work-go{
+    flex-shrink:0;width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--pink);color:var(--pink);
+    display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;
+    transition:background .3s ease,color .3s ease,transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .work-item:hover .work-go{background:var(--pink);color:#15111A;transform:translate(3px,-3px)}
 
   @media (max-width:1024px){
     .split{grid-template-columns:1fr;gap:60px;padding-bottom:90px}
@@ -137,7 +217,10 @@
     .collage-svg{display:none}
     /* no mobile some a bagunça: tudo alinhado e sem rotação */
     .work-item{width:100%!important;margin-left:0!important;transform:none!important;margin-bottom:56px}
-    .work-media{transform:none!important}
+    .work-card{transform:none!important}
+    .work-frame{padding:6px 16px 0}
+    .work-info{padding:16px 18px 18px}
+    .work-title{font-size:20px}
   }
 
 
@@ -391,13 +474,24 @@
 <canvas id="dots-canvas"></canvas>
 <!-- ABERTURA -->
 <header class="opening wrap" id="opening">
+  <div class="eyebrow">Product Designer · UX/UI</div>
   <h1 class="name" data-split>Camilla Pestana <em>Noffs</em></h1>
-  <div class="rule"></div>
-  <div class="role">Product Designer · UX/UI</div>
+  <p class="tagline"
+     data-pt="Criando produtos digitais intuitivos, escaláveis e centrados no usuário."
+     data-en="Building digital products that are intuitive, scalable and centered on the user."
+     data-es="Creando productos digitales intuitivos, escalables y centrados en el usuario.">Criando produtos digitais intuitivos, escaláveis e centrados no usuário.</p>
+  <div class="hero-actions">
+    <a class="hero-btn" href="#trabalhos"
+       data-pt="Ver projetos <span class='arw'>&#8595;</span>"
+       data-en="See projects <span class='arw'>&#8595;</span>"
+       data-es="Ver proyectos <span class='arw'>&#8595;</span>">Ver projetos <span class="arw">&#8595;</span></a>
+    <a class="hero-link" href="#contato" data-pt="Contato" data-en="Contact" data-es="Contacto">Contato</a>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"><span>scroll</span><i></i></div>
 </header>
 
 <!-- PROJETOS EM COLAGEM -->
-<main class="wrap">
+<main class="wrap" id="trabalhos">
   <div class="split">
 
     <div class="split-left">
@@ -616,6 +710,43 @@ const PROJECTS = [
     liveLabel:{pt:'Visitar o site',en:'Visit the site',es:'Visitar el sitio'}
   },
   {
+    id:'lifeos',
+    img:'images/telas_lifeos/prototipo.png',
+    tags:{pt:['Mobile','Product Design'],en:['Mobile','Product Design'],es:['Mobile','Product Design']},
+    title:{
+      pt:'LifeOS — Sistema operacional pessoal',
+      en:'LifeOS — Personal operating system',
+      es:'LifeOS — Sistema operativo personal'
+    },
+    sub:{
+      pt:'Um app mobile-first que reúne trabalho, agenda, saúde, família, eventos e finanças em um só lugar.',
+      en:'A mobile-first app that brings work, calendar, health, family, events and finances together in one place.',
+      es:'Una app mobile-first que reúne trabajo, agenda, salud, familia, eventos y finanzas en un solo lugar.'
+    },
+    body:{
+      pt:[
+        'Nasceu de uma necessidade própria: a rotina de quem trabalha com projetos e cuida de uma família fica espalhada entre app de tarefas, agenda, planilha de contas e a memória.',
+        'Escrevi a especificação de produto e conduzi o desenvolvimento com IA em 5 sprints validados, até um PWA instalável, com dados protegidos e lembretes que chegam mesmo com o app fechado.'
+      ],
+      en:[
+        'It came from a personal need: the routine of someone who works on projects and takes care of a family is scattered across a task app, a calendar, a bills spreadsheet and memory.',
+        'I wrote the product spec and led AI-assisted development across 5 validated sprints, up to an installable PWA with protected data and reminders that arrive even when the app is closed.'
+      ],
+      es:[
+        'Nació de una necesidad propia: la rutina de quien trabaja con proyectos y cuida de una familia queda repartida entre app de tareas, agenda, planilla de cuentas y la memoria.',
+        'Escribí la especificación de producto y conduje el desarrollo con IA en 5 sprints validados, hasta un PWA instalable, con datos protegidos y recordatorios que llegan incluso con la app cerrada.'
+      ]
+    },
+    metrics:{
+      pt:[['10','módulos integrados, do trabalho à saúde da família'],['5','sprints entregues e validados'],['44','testes automatizados na CI']],
+      en:[['10','integrated modules, from work to family health'],['5','sprints delivered and validated'],['44','automated tests in CI']],
+      es:[['10','módulos integrados, del trabajo a la salud de la familia'],['5','sprints entregados y validados'],['44','tests automatizados en la CI']]
+    },
+    caseUrl:'case-study-lifeos.html',
+    liveUrl:'https://lifeos-zeta-puce.vercel.app/prototipo',
+    liveLabel:{pt:'Abrir protótipo',en:'Open prototype',es:'Abrir prototipo'}
+  },
+  {
     id:'tawareski',
     img:'images/lp-tawareski.png',
     tags:{pt:['UX/UI','Acessibilidade'],en:['UX/UI','Accessibility'],es:['UX/UI','Accesibilidad']},
@@ -688,26 +819,6 @@ const PROJECTS = [
     caseUrl:'case-study-filafavo.html',
     liveUrl:'https://cspestana.github.io/FilaFavo/',
     liveLabel:{pt:'Visitar o site',en:'Visit the site',es:'Visitar el sitio'}
-  },
-  {
-    id:'em-breve',
-    img:null,
-    tags:{pt:['Mobile','UX/UI'],en:['Mobile','UX/UI'],es:['Mobile','UX/UI']},
-    title:{pt:'Em breve',en:'Coming soon',es:'Próximamente'},
-    sub:{
-      pt:'Estou finalizando este case. Volte em breve.',
-      en:'I am finishing this case study. Check back soon.',
-      es:'Estoy terminando este caso. Vuelve pronto.'
-    },
-    body:{
-      pt:['Em breve você encontra aqui o processo completo deste projeto.'],
-      en:['The full process behind this project will be here shortly.'],
-      es:['Pronto encontrarás aquí el proceso completo de este proyecto.']
-    },
-    metrics:{pt:[],en:[],es:[]},
-    caseUrl:null,
-    liveUrl:null,
-    liveLabel:{pt:'',en:'',es:''}
   }
 ];
 
@@ -730,10 +841,18 @@ collage.insertAdjacentHTML('beforeend', PROJECTS.map((p,i) => {
   return `
   <button class="work-item" data-i="${i}" aria-haspopup="dialog"
           style="width:${CARD_W}%;margin-left:${L.x}%">
-    <div class="work-media"><canvas aria-label="${T(p.title)}" data-aria-pt="${p.title.pt}" data-aria-en="${p.title.en}" data-aria-es="${p.title.es}"></canvas></div>
-    <div class="work-info">
-      <div class="work-tags" data-pt="${tagHtml(p,'pt')}" data-en="${tagHtml(p,'en')}" data-es="${tagHtml(p,'es')}">${tagHtml(p,LANG)}</div>
-      <div class="work-title" data-pt="${p.title.pt}" data-en="${p.title.en}" data-es="${p.title.es}">${T(p.title)}</div>
+    <div class="work-card">
+      <div class="work-frame">
+        <span class="work-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="work-media"><canvas aria-label="${T(p.title)}" data-aria-pt="${p.title.pt}" data-aria-en="${p.title.en}" data-aria-es="${p.title.es}"></canvas></div>
+      </div>
+      <div class="work-info">
+        <div class="work-text">
+          <div class="work-tags" data-pt="${tagHtml(p,'pt')}" data-en="${tagHtml(p,'en')}" data-es="${tagHtml(p,'es')}">${tagHtml(p,LANG)}</div>
+          <div class="work-title" data-pt="${p.title.pt}" data-en="${p.title.en}" data-es="${p.title.es}">${T(p.title)}</div>
+        </div>
+        <span class="work-go" aria-hidden="true">&#8599;</span>
+      </div>
     </div>
   </button>`;
 }).join(''));
@@ -851,16 +970,57 @@ const STEP     = 6;    // largura da fatia ao deformar
 const AMP      = 48;   // parallax (bem mais sutil agora, o arco é o protagonista)
 const SPEEDS   = [0.45, -0.32, 0.55, -0.48, 0.36, -0.60];
 
+/* ----- cor do card tirada da própria imagem ----- */
+const ESCURO = [22,18,26];
+const mix  = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
+const lum  = ([r,g,b]) => (0.2126*r + 0.7152*g + 0.0722*b) / 255;
+const toCss = ([r,g,b]) => `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+
+function corDaBorda(img){
+  const n = 24, cv = document.createElement('canvas');
+  cv.width = n; cv.height = n;
+  const cx = cv.getContext('2d', { willReadFrequently:true });
+  cx.drawImage(img, 0, 0, n, n);
+  let d;
+  try { d = cx.getImageData(0, 0, n, n).data; }
+  catch(e){ return null; }   // imagem de outra origem: cai no tom padrão
+  let r = 0, g = 0, b = 0, q = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    if (!(x < 2 || y < 2 || x > n-3 || y > n-3)) continue;   // só a moldura de fora
+    const i = (y*n + x) * 4; r += d[i]; g += d[i+1]; b += d[i+2]; q++;
+  }
+  return [r/q, g/q, b/q];
+}
+
+function paleta(rgb){
+  let panel = rgb.slice(), guard = 0;
+  // mantém a moldura numa faixa de luminância que funciona no tema escuro
+  while (lum(panel) > 0.24 && guard++ < 30) panel = mix(panel, ESCURO, 0.12);
+  guard = 0;
+  while (lum(panel) < 0.075 && guard++ < 30) panel = mix(panel, [255,255,255], 0.08);
+  return { panel: toCss(panel), bar: toCss(mix(panel, [17,14,20], 0.74)) };
+}
+
 const cards = items.map((el, i) => {
   const p = PROJECTS[i];
   const c = {
-    el, media: el.querySelector('.work-media'), cv: el.querySelector('canvas'),
+    el, card: el.querySelector('.work-card'), media: el.querySelector('.work-media'),
+    cv: el.querySelector('canvas'),
     img: null, cssW: 0, cssH: 0, bend: 0, shift: 0, target: 0, speed: SPEEDS[i % SPEEDS.length], baseTop: 0
   };
   c.ctx = c.cv.getContext('2d');
   if (p.img){
     const im = new Image();
-    im.onload = () => { c.img = im; resize(); };
+    im.onload = () => {
+      c.img = im;
+      const rgb = corDaBorda(im);
+      if (rgb){
+        const { panel, bar } = paleta(rgb);
+        c.card.style.setProperty('--panelc', panel);
+        c.card.style.setProperty('--barc', bar);
+      }
+      resize();
+    };
     im.src = p.img;
   }
   return c;
@@ -912,7 +1072,7 @@ function draw(c){
   ctx.restore();
   ctx.save();
   bentPath(ctx, w, h, RADIUS, A);
-  ctx.strokeStyle = c.hovered ? '#FF6B92' : '#362E3D';
+  ctx.strokeStyle = 'rgba(0,0,0,.38)';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
@@ -926,7 +1086,6 @@ function resize(){
     const r = c.media.getBoundingClientRect();
     c.cssW = Math.round(r.width);
     c.cssH = Math.round(r.width * 10 / 16);
-    c.cv.style.marginTop = (-PAD) + 'px';
     c.cv.style.width  = c.cssW + 'px';
     c.cv.style.height = (c.cssH + PAD * 2) + 'px';
     c.cv.width  = Math.round(c.cssW * dpr);
@@ -944,8 +1103,8 @@ function drawConnectors(){
   svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
   let d = '';
   for (let i = 0; i < items.length - 1; i++){
-    const a = items[i].querySelector('.work-media').getBoundingClientRect();
-    const b = items[i+1].querySelector('.work-media').getBoundingClientRect();
+    const a = items[i].querySelector('.work-card').getBoundingClientRect();
+    const b = items[i+1].querySelector('.work-card').getBoundingClientRect();
     const right = (b.left + b.width/2) > (a.left + a.width/2);
     const x1 = (right ? a.right - a.width*0.18 : a.left + a.width*0.18) - base.left;
     const x2 = (right ? b.left + b.width*0.2  : b.right - b.width*0.2) - base.left;
@@ -1390,6 +1549,17 @@ setLang(LANG);
     e.preventDefault();
     copy(EMAIL).then(() => feedback(OK[LANG] || OK.pt))
                .catch(() => feedback(FAIL[LANG] || FAIL.pt));
+  });
+})();
+
+/* ---------- "Contato" leva ao rodapé, que fica no fim da página ---------- */
+(() => {
+  const link = document.querySelector('.hero-link[href="#contato"]');
+  if (!link) return;
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const alvo = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: alvo, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 })();
 </script>
